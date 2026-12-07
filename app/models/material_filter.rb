@@ -20,6 +20,11 @@ class MaterialFilter
       apply: ->(scope, params) { scope.public_send(Material::TRANSCRIPTION_STATUS_SCOPES[params["transcription_status"]]) },
       notice: ->(params) { [ "文字起こし:", Material::TRANSCRIPTION_STATUS_LABELS[params["transcription_status"]], nil, nil ] }
     },
+    "published_year" => {
+      valid: ->(params) { params["published_year"].to_s.match?(/\A[1-9]\d{3}\z/) },
+      apply: ->(scope, params) { scope.published_in_year(params["published_year"]) },
+      notice: ->(params) { [ "初出:", "#{params["published_year"]}年", nil, nil ] }
+    },
     "placeholder" => {
       valid: ->(params) { params["placeholder"] == "1" },
       apply: ->(scope, _params) {

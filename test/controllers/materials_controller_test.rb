@@ -120,6 +120,54 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".filter-notice", text: /キーワード/
   end
 
+  test "index filters by published year and combines it with existing filters" do
+    matched = Material.create!(user: @user, url: "https://example.com/year-match", title: "対象資料", kind: "audio", published: "1980-06")
+    matched.transcriptions.create!(author: @user, body: "x", position: 1, status: "drafting")
+    Material.create!(user: @user, url: "https://example.com/year-other", title: "対象資料", kind: "audio", published: "1981")
+    Material.create!(user: @user, url: "https://example.com/title-other", title: "対象外", kind: "audio", published: "1980")
+
+    get materials_url, params: { q: "対象", kind: "audio", transcription_status: "drafting", published_year: "1980" }
+
+    assert_select "a", text: "対象資料", count: 1
+    assert_select "a", text: "対象外", count: 0
+    assert_select ".filter-notice", text: /初出: 1980年/
+    assert_select ".filter-notice a[href=?]", materials_path(q: "対象", kind: "audio", transcription_status: "drafting"), text: "解除"
+  end
+
+  test "index offers only existing published years in descending order" do
+    Material.create!(user: @user, url: "https://example.com/year-1980", published: "1980")
+    Material.create!(user: @user, url: "https://example.com/year-2020-a", published: "2020-03")
+    Material.create!(user: @user, url: "https://example.com/year-2020-b", published: "2020-12-31")
+    Material.create!(user: @user, url: "https://example.com/year-none")
+
+    get materials_url
+
+    assert_select "select[name=published_year] option" do |options|
+      assert_equal [ "すべての年", "2020年", "1980年" ], options.map(&:text)
+      assert_equal [ "", "2020", "1980" ], options.map { |option| option["value"] }
+    end
+  end
+
+  test "index shows an empty result for a valid year with no materials" do
+    Material.create!(user: @user, url: "https://example.com/year-known", title: "既存資料", published: "1980")
+
+    get materials_url, params: { published_year: "1999" }
+
+    assert_select "a", text: "既存資料", count: 0
+    assert_select ".empty-state", text: /該当する資料がありません/
+    assert_select ".filter-notice", text: /初出: 1999年/
+  end
+
+  test "index ignores invalid published years" do
+    material = Material.create!(user: @user, url: "https://example.com/year-known", title: "既存資料", published: "1980")
+
+    [ "not-a-year", "0", "-1980" ].each do |invalid_year|
+      get materials_url, params: { published_year: invalid_year }
+      assert_select "a[href=?]", material_path(material)
+      assert_select ".filter-notice", text: /初出:/, count: 0
+    end
+  end
+
   test "index filters placeholders and renders a removable notice" do
     placeholder = Material.create!(user: @user, title: "実体待ち", placeholder_intent: "1")
     Material.create!(user: @user, title: "実体あり", url: "https://example.com/present")
