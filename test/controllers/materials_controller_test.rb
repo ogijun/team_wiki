@@ -300,7 +300,7 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     # 等倍(100%)は % 表示自体をクリック式ボタンに統合
     assert_select "button.pdf-viewer__pct[data-action='pdf#actualSize'][title]"
     # 綴じ方向はアイコンボタン（状態は title/aria-label と JS で表現）
-    assert_select ".pdf-viewer__bar button[data-pdf-target='dir'][data-action='pdf#toggleDirection'][aria-pressed=false][aria-label=?]", "綴じ方向: 左開き（クリックで右開き）" do
+    assert_select ".pdf-viewer__bar button[data-pdf-target='dir'][data-action='pdf#toggleDirection']:not([aria-pressed])[aria-label=?]", "綴じ方向: 左開き（クリックで右開き）" do
       assert_select "svg use[href*=book-open]"
       assert_select "[data-pdf-target=dirLabel]", text: "左開き"
     end

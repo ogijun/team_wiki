@@ -19,13 +19,13 @@ class PdfViewerDirectionTest < ApplicationSystemTestCase
     assert_selector "dialog[open] .pdf-viewer__stage canvas", wait: 10
 
     direction = find("button[data-action='pdf#toggleDirection']")
-    assert_equal "false", direction["aria-pressed"]
+    assert_nil direction["aria-pressed"]
     assert_equal "綴じ方向: 左開き（クリックで右開き）", direction["aria-label"]
     assert_text "左開き"
 
     direction.click
 
-    assert_equal "true", direction["aria-pressed"]
+    assert_nil direction["aria-pressed"]
     assert_equal "綴じ方向: 右開き（クリックで左開き）", direction["aria-label"]
     assert_text "右開き"
 
