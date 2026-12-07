@@ -1,4 +1,5 @@
 require "test_helper"
+require "support/chrome_storage_clear_workaround"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include AuthTestHelper
