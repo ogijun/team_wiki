@@ -68,7 +68,7 @@
             <h2 id="pdf-viewer-title-<%= @material.id %>" class="sr-only"><%= @material.file.filename %></h2>
             <div class="pdf-viewer__bar">
               <%# 中央固定はせず、各操作を重ならずに並べる（狭い画面では折り返す）。掴んで移動も兼ねる。 %>
-              <button type="button" class="pdf-viewer__btn pdf-viewer__dir" data-pdf-target="dir" data-action="pdf#toggleDirection" title="綴じ方向（次ページの向き）を切り替え" aria-label="右開きで読む" aria-pressed="false"><%= icon("book-open") %><span data-pdf-target="dirLabel">左開き</span></button>
+              <button type="button" class="pdf-viewer__btn pdf-viewer__dir" data-pdf-target="dir" data-action="pdf#toggleDirection" title="綴じ方向（次ページの向き）を切り替え" aria-label="綴じ方向: 左開き（クリックで右開き）" aria-pressed="false"><%= icon("book-open") %><span data-pdf-target="dirLabel">左開き</span></button>
               <span class="pdf-viewer__group pdf-viewer__nav" data-pdf-target="nav">
                 <button type="button" class="pdf-viewer__btn" data-pdf-target="prev" data-action="pdf#prev" title="前のページ" aria-label="前のページ" aria-disabled="true"><%= icon("chevron-left") %></button>
                 <span class="pdf-viewer__page">
