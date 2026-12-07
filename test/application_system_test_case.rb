@@ -1,9 +1,17 @@
 require "test_helper"
+require "support/chrome_storage_clear_workaround"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include AuthTestHelper
 
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ]
+
+  # ブラウザはテスト間で使い回されるので、CDP で掛けた狭幅・タッチのエミュレーションを
+  # 残すと、後に走るテストがスマホのレイアウトで動いてしまう（実行順で落ちる）。
+  teardown do
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+  end
 
   # ログイン画面から「Discord でログイン」を押す。OmniAuth はテストモードなので
   # Discord には行かず、ギルドのロール確認だけ差し替える。
