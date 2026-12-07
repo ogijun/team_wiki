@@ -60,7 +60,7 @@ gem "pagy", "~> 9.3"
 gem "view_component", "~> 4.25"
 
 # Wiki content: GitHub-flavored Markdown rendering and revision diffs
-gem "commonmarker", "~> 2.10"
+gem "commonmarker", "~> 3.0"
 gem "diffy", "~> 3.4"
 gem "fuzzy_timestamp", github: "ogijun/fuzzy_timestamp"
 
