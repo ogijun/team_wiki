@@ -51,13 +51,13 @@ gem "image_processing", "~> 2.3"
 gem "ruby-vips", require: false # Active Storage が使うときに読み込む。起動時に libvips を要求しない
 
 # Cloudflare R2 (S3-compatible) for Active Storage in production
-gem "aws-sdk-s3", "~> 1.245", require: false
+gem "aws-sdk-s3", "~> 1.246", require: false
 
 # Pagination
 gem "pagy", "~> 9.3"
 
 # Reusable, unit-testable view components
-gem "view_component", "~> 4.24"
+gem "view_component", "~> 4.25"
 
 # Wiki content: GitHub-flavored Markdown rendering and revision diffs
 gem "commonmarker", "~> 2.10"
@@ -120,4 +120,4 @@ gem "pdf-reader", "~> 2.16"
 
 gem "factory_bot_rails", "~> 6.5", groups: [ :development, :test ]
 
-gem "rubocop-migration", "~> 0.9.0", group: :development, require: false
+gem "rubocop-migration", "~> 0.9.1", group: :development, require: false
