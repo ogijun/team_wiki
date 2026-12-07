@@ -25,6 +25,7 @@ class MaterialsController < ApplicationController
 
     respond_to do |format|
       format.html do
+        @published_years = Material.published_years
         per = [ 25, 50, 100 ].include?(params[:per].to_i) ? params[:per].to_i : 25
         @pagy, @materials = pagy(scope, limit: per)
       end

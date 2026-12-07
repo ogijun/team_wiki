@@ -213,6 +213,26 @@ class MaterialTest < ActiveSupport::TestCase
     assert_predicate bad.errors[:published], :any?
   end
 
+  test "published_in_year matches every reduced precision within the year" do
+    matching = [ "1980", "1980-02", "1980-12-31", "1980-06-15T23:59" ].map.with_index do |published, index|
+      Material.create!(user: @user, url: "https://x.test/in-year-#{index}", published: published)
+    end
+    Material.create!(user: @user, url: "https://x.test/previous-year", published: "1979-12-31T23:59")
+    Material.create!(user: @user, url: "https://x.test/next-year", published: "1981")
+    Material.create!(user: @user, url: "https://x.test/no-year")
+
+    assert_equal matching.map(&:id).sort, Material.published_in_year(1980).pluck(:id).sort
+  end
+
+  test "published_years returns only existing years without duplicates in descending order" do
+    Material.create!(user: @user, url: "https://x.test/year-1980", published: "1980")
+    Material.create!(user: @user, url: "https://x.test/year-2020-a", published: "2020-01")
+    Material.create!(user: @user, url: "https://x.test/year-2020-b", published: "2020-12-31")
+    Material.create!(user: @user, url: "https://x.test/year-none")
+
+    assert_equal [ 2020, 1980 ], Material.published_years
+  end
+
   test "thumbnailable_file? is true for image, false for non-image and links" do
     img = attach_png(Material.new(user: @user))
     assert_predicate img, :thumbnailable_file?

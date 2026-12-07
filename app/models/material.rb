@@ -242,6 +242,18 @@ class Material < ApplicationRecord
     where("NOT EXISTS (SELECT 1 FROM transcriptions WHERE transcriptions.material_id = materials.id) " \
           "OR EXISTS (SELECT 1 FROM transcriptions WHERE transcriptions.material_id = materials.id AND transcriptions.status != 'done')")
   }
+  scope :published_in_year, ->(year) {
+    year = year.to_s
+    where("materials.published = :year OR materials.published LIKE :prefix", year: year, prefix: "#{year}-%")
+  }
+
+  def self.published_years
+    where.not(published: [ nil, "" ])
+         .distinct
+         .pluck(Arel.sql("CAST(substr(materials.published, 1, 4) AS INTEGER)"))
+         .sort
+         .reverse
+  end
 
   # 一覧フィルタ用の文字起こし状態。既存の incomplete は互換性のため残し、
   # こちらは Relation を IN サブクエリとして委譲して3状態を排他的にする。
