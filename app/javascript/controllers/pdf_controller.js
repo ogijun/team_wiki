@@ -66,11 +66,11 @@ export default class extends Controller {
 
   applyDirection() {
     this.navTarget.classList.toggle("pdf-viewer__nav--rtl", this.rtl)
-    // 現在の綴じ方向は可視ラベル・aria-pressed と本アイコンの左右反転で示す。
-    // aria-label は「右開きという選択肢」に固定し、押下状態との二重読み上げを避ける。
+    // 現在の綴じ方向は可視ラベル・aria-label と本アイコンの左右反転で示す。
+    // aria-label に可視ラベルを含め、音声操作でも画面に見える名前で指定できるようにする。
     const label = this.rtl ? "綴じ方向: 右開き（クリックで左開き）" : "綴じ方向: 左開き（クリックで右開き）"
     this.dirTarget.title = label
-    this.dirTarget.setAttribute("aria-pressed", this.rtl ? "true" : "false")
+    this.dirTarget.setAttribute("aria-label", label)
     this.dirLabelTarget.textContent = this.rtl ? "右開き" : "左開き"
     this.dirTarget.classList.toggle("is-rtl", this.rtl)
   }
