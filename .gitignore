@@ -31,6 +31,9 @@
 
 /public/assets
 
+# Ignore master key for decrypting credentials and more.
+/config/*.key
+
 # Local-only design/plan docs (per workflow rules)
 /docs/superpowers/
 
