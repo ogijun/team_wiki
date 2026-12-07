@@ -37,7 +37,8 @@ registry:
 # Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
   secret:
-    - RAILS_MASTER_KEY
+    # Signs and encrypts cookies. Generate with `bin/rails secret`; this app has no Rails credentials.
+    - SECRET_KEY_BASE
     # Discord OAuth + role mapping. Required at runtime in production (see omniauth.rb).
     - DISCORD_CLIENT_ID
     - DISCORD_CLIENT_SECRET
