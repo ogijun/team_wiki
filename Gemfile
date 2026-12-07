@@ -48,7 +48,7 @@ gem "thruster", require: false
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.3"
 # image_processing 2.x からバックエンドは任意依存。Active Storage の variant は vips で処理する。
-gem "ruby-vips"
+gem "ruby-vips", require: false # Active Storage が使うときに読み込む。起動時に libvips を要求しない
 
 # Cloudflare R2 (S3-compatible) for Active Storage in production
 gem "aws-sdk-s3", "~> 1.245", require: false
