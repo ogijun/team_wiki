@@ -34,6 +34,16 @@ class UserStreakTest < ActiveSupport::TestCase
     assert_equal 3, stats[:longest_streak]
     assert_equal 4, stats[:active_days]
   end
+
+  test "achievement activities do not count as active days" do
+    time = Time.zone.local(2026, 4, 1, 12)
+    Activity.insert_all!([
+      { user_id: @user.id, action: "achievement.earned", created_at: time, updated_at: time }
+    ])
+
+    assert_equal({ current_streak: 0, longest_streak: 0, active_days: 0 },
+                 @user.activity_stats(today: Date.new(2026, 4, 1)))
+  end
 end
 
 class UserContributionTest < ActiveSupport::TestCase
@@ -61,6 +71,29 @@ class UserContributionTest < ActiveSupport::TestCase
   test "contribution_stats is all zeros for a new user" do
     assert_equal({ articles_created: 0, revisions_authored: 0, transcriptions_contributed: 0 },
                  create(:user).contribution_stats)
+  end
+end
+
+class UserReceivedLikesTest < ActiveSupport::TestCase
+  test "received_likes returns likes on the user's work and excludes self likes" do
+    user = create(:user)
+    other = create(:user)
+    article = create(:article, created_by: user)
+    owned = [
+      article,
+      create(:material, user: user),
+      create(:comment, author: user),
+      create(:transcription, author: user),
+      Publication.create!(title: "登録資料", kind: "book", registered_by: user),
+      Activity.record(actor: user, action: "article.edited", subject: article)
+    ]
+    other_article = create(:article, created_by: other)
+    received = owned.map { |reactable| Like.create!(reactor: other, reactable: reactable) }
+    Like.create!(reactor: user, reactable: article)
+    Like.create!(reactor: other, reactable: other_article)
+
+    assert_equal received.sort_by(&:id), user.received_likes.order(:id).to_a
+    assert_equal 6, user.received_likes_count
   end
 end
 

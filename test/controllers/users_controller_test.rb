@@ -44,7 +44,8 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     Like.create!(reactor: @user, reactable: article)
 
     get user_url(@user)
-    assert_match /いいね\s*<strong>2<\/strong>/, response.body
+    # 「もらったいいね」は他者からの評価だけを数え、自己いいねはお気に入り一覧にだけ出す。
+    assert_match /いいね\s*<strong>1<\/strong>/, response.body
     assert_select "section", text: /いいねした一覧.*いいね記事/m
   end
 

@@ -10,7 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_01_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
+  create_table "achievements", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "key", null: false
+    t.datetime "achieved_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "key"], name: "index_achievements_on_user_id_and_key", unique: true
+    t.index ["user_id"], name: "index_achievements_on_user_id"
+  end
+
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -206,6 +216,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_000001) do
     t.string "home_heading"
     t.string "tagline"
     t.datetime "updated_at", null: false
+    t.json "achievement_overrides", default: {}, null: false
   end
 
   create_table "stat_snapshots", force: :cascade do |t|
@@ -293,6 +304,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_000001) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
+  add_foreign_key "achievements", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activities", "users"
