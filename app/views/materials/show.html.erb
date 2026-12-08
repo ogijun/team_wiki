@@ -1,7 +1,8 @@
 <%= link_to "← 資料一覧", materials_path, class: "back-link" %>
 <h1><%= @material.title %></h1>
+<%= render "field_confirmation", material: @material, field: "title", confirmation: @confirmations["title"] %>
 <div class="page-meta">
-  <%# 分類・初出は本体近くの identity 行に出す。confidence バッジは撤去（将来はカラム毎 confirm へ）。 %>
+  <%# 分類・初出は本体近くの identity 行に出す。確認状況は各一級項目の行に表示する。 %>
   <% if @material.rights %><%= render BadgeComponent.new(text: @material.rights_label) %><% end %>
   <% if @material.ownership %><%= render BadgeComponent.new(text: @material.ownership_label) %><% end %>
   <span>by <%= link_to display_name(@material.user), @material.user %> ・ <%= @material.created_at.to_fs(:jp) %></span>
@@ -13,6 +14,11 @@
 
 <%# 進行ストリップ: 状態の全体像と次の行動を1行で。済み=チェック / 未完=リンク %>
 <ul class="progress-strip">
+  <% unless @material.placeholder? %>
+    <li class="strip-step <%= @confirmations["entity"] ? "strip-step--done" : "strip-step--todo" %>">
+      実体 <%= render "field_confirmation", material: @material, field: "entity", confirmation: @confirmations["entity"] %>
+    </li>
+  <% end %>
   <% material_progress_steps(@material, @parts).each do |step| %>
     <li class="strip-step <%= step[:done] ? "strip-step--done" : "strip-step--todo" %>">
       <% if step[:done] %>
@@ -128,9 +134,9 @@
 
   <%# 一級市民の分類・初出・出典元を本体近くに明示（書誌の奥に埋もれさせない）。分類は常に出す。 %>
   <div class="material-identity">
-    <span class="material-identity__item"><span class="material-identity__label">分類</span><%= material_kind_label(@material) %></span>
-    <% if @material.published %><span class="material-identity__item"><span class="material-identity__label">初出</span><%= FuzzyTimestamp.label(@material.published) %></span><% end %>
-    <% if @material.source.present? %><span class="material-identity__item"><span class="material-identity__label">出典元</span><%= @material.source %></span><% end %>
+    <span class="material-identity__item"><span class="material-identity__label">分類</span><%= material_kind_label(@material) %> <%= render "field_confirmation", material: @material, field: "kind", confirmation: @confirmations["kind"] %></span>
+    <span class="material-identity__item"><span class="material-identity__label">初出</span><%= @material.published ? FuzzyTimestamp.label(@material.published) : "未設定" %> <%= render "field_confirmation", material: @material, field: "published", confirmation: @confirmations["published"] %></span>
+    <span class="material-identity__item"><span class="material-identity__label">出典元</span><%= @material.source.presence || "未設定" %> <%= render "field_confirmation", material: @material, field: "source", confirmation: @confirmations["source"] %></span>
   </div>
 
   <% if @material.description.present? %>

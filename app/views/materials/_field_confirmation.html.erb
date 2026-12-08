@@ -1,0 +1,10 @@
+<span id="material_<%= material.id %>_<%= field %>_confirmation" class="secondary-meta field-confirmation">
+  <% if confirmation %>
+    <%= icon("check") %> <%= display_name(confirmation.confirmed_by) %>さんが<%= confirmation.created_at.strftime("%-m/%-d") %>に確認
+    <%= button_to "取り消す", material_field_confirmation_path(material, field), method: :delete,
+          class: "btn-sm secondary outline", form: { data: { turbo_stream: true } } %>
+  <% else %>
+    <%= button_to "確認する", material_field_confirmations_path(material), params: { field: field },
+          class: "btn-sm secondary outline", form: { data: { turbo_stream: true } } %>
+  <% end %>
+</span>

@@ -35,7 +35,7 @@ module MaterialsHelper
 
   # 資料詳細の進行ストリップ。資料のライフサイクル
   # （書誌→文字起こし→引用）を「済み=チェック / 未=次の行動リンク」で1行に出す。
-  # 原本確認(confidence)はカラム毎 confirm へ移行予定のため当面ストリップから外す。
+  # 一級項目の確認状況は資料詳細の各行に表示する。
   # 各要素: { text:, done:, path:(未完の行動先。nil ならプレーン表示) }
   def material_progress_steps(material, parts = nil)
     parts ||= material.transcriptions.to_a

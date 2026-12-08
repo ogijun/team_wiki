@@ -37,6 +37,7 @@ class MaterialsController < ApplicationController
     @members = User.for_picker.to_a # 担当(assignee)ピッカー用のメンバー一覧
     # 文字起こしパートは1回だけロード（進行ストリップと一覧で共有・二重クエリを避ける）。
     @parts = @material.transcriptions.includes(:author, :assignee).to_a
+    @confirmations = @material.field_confirmations.includes(:confirmed_by).index_by(&:field)
   end
 
   def new
@@ -107,7 +108,7 @@ class MaterialsController < ApplicationController
     # 根幹（ファイル/URL）は登録時のみ。post 後は不変＝引用の出典を安定させる。
     permitted << :placeholder_intent unless @material&.persisted?
     permitted += [ :file, :url ] unless @material&.persisted? && !@material.placeholder?
-    # confidence（material 単位の信頼度）はフォームから撤去（将来はカラム毎の confirm へ）。
+    # material 単位の confidence は撤去済み。一級項目の確認は専用 controller で扱う。
     attributes = params.require(:material).permit(*permitted)
     attributes[:published] = FuzzyTimestamp.parse(attributes[:published], now: Time.current) if attributes.key?(:published)
     attributes

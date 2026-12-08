@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000002) do
   create_table "achievements", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "key", null: false
@@ -130,10 +130,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
     t.index ["target_title"], name: "index_links_on_target_title"
   end
 
+  create_table "material_field_confirmations", force: :cascade do |t|
+    t.integer "material_id", null: false
+    t.string "field", null: false
+    t.integer "confirmed_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["confirmed_by_id"], name: "index_material_field_confirmations_on_confirmed_by_id"
+    t.index ["material_id", "field"], name: "index_material_field_confirmations_on_material_id_and_field", unique: true
+    t.index ["material_id"], name: "index_material_field_confirmations_on_material_id"
+  end
+
   create_table "materials", force: :cascade do |t|
     t.string "author"
     t.integer "comments_count", default: 0, null: false
-    t.string "confidence", default: "unconfirmed", null: false
     t.datetime "created_at", null: false
     t.text "description"
     t.datetime "file_created_at"
@@ -153,7 +163,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
     t.string "url"
     t.integer "user_id", null: false
     t.string "volume"
-    t.index ["confidence"], name: "index_materials_on_confidence"
     t.index ["ownership"], name: "index_materials_on_ownership"
     t.index ["published"], name: "index_materials_on_published"
     t.index ["rights"], name: "index_materials_on_rights"
@@ -227,7 +236,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
     t.integer "total_file_bytes"
     t.integer "total_pages"
     t.integer "transcribed_chars", default: 0, null: false
-    t.integer "unconfirmed_materials_count", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["date"], name: "index_stat_snapshots_on_date", unique: true
   end
@@ -314,6 +322,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000001) do
   add_foreign_key "comments", "users", column: "author_id"
   add_foreign_key "likes", "users", column: "reactor_id"
   add_foreign_key "links", "articles", column: "source_article_id"
+  add_foreign_key "material_field_confirmations", "materials"
+  add_foreign_key "material_field_confirmations", "users", column: "confirmed_by_id"
   add_foreign_key "materials", "users"
   add_foreign_key "notifications", "users", column: "actor_id"
   add_foreign_key "notifications", "users", column: "recipient_id"

@@ -11,6 +11,9 @@ class Material < ApplicationRecord
   has_many :citing_articles, -> { distinct }, through: :citations, source: :article
   has_many :comments, as: :commentable, dependent: :destroy
   has_many :activities, as: :subject, dependent: :nullify
+  has_many :field_confirmations, class_name: "MaterialFieldConfirmation", dependent: :destroy
+
+  CONFIRMABLE_FIELDS = %w[entity kind title source published].freeze
 
   after_commit -> { SearchIndexer.reindex(self) }, on: %i[create update]
   after_destroy_commit -> { SearchIndexer.remove(self) }
@@ -74,6 +77,7 @@ class Material < ApplicationRecord
   before_validation :ensure_title, on: :create
   # 未選択(自動判定)の分類は、保存時に推定値で固定する（判定後はその値で持つ）。
   before_save :assign_default_kind, if: -> { kind.blank? }
+  before_save :expire_changed_field_confirmations
   validates :slug, presence: true, uniqueness: true
   validates :title, presence: true
 
@@ -233,8 +237,6 @@ class Material < ApplicationRecord
   # 現状: メタデータ編集・削除はログイン済みメンバーなら誰でも可（wiki 的）。将来絞るならここを変える。
   def editable_by?(user) = user.present?
   def deletable_by?(user) = user.present?
-  # NOTE: confidence（material 単位の信頼度）の UI/述語/validation は撤去済み。カラムは休眠で温存
-  #   （DB default "unconfirmed"）。将来は一級カラム毎の confirm 状況管理に置換する（UI は別途設計）。
 
   # 「未完成資料」の単一の出所: 文字起こしが done でない資料（未着手＝パート0、または途中＝非done パートあり）。
   # transcription_status が done 以外、と同義。将来「主要項目が未確認」等へ広げるならここを広げる。
@@ -291,6 +293,13 @@ class Material < ApplicationRecord
   end
 
   private
+
+  def expire_changed_field_confirmations
+    changed_fields = []
+    changed_fields << "entity" if will_save_change_to_url? || attachment_changes.key?("file")
+    changed_fields += %w[kind title source published].select { |field| will_save_change_to_attribute?(field) }
+    field_confirmations.where(field: changed_fields).destroy_all if changed_fields.any?
+  end
 
   # 自動判定できた分類を保存値に固定（断定できない PDF 等は nil のまま＝未分類）。
   def assign_default_kind
