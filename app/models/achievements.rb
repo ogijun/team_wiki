@@ -65,7 +65,7 @@ class Achievements
     def source_records(user, source, limit)
       scope = case source
       when :likes_given
-        Like.where(reactor: user)
+        Like.where(reactor: user).where.not(id: user.likes_on_own_work.select(:id))
       when :likes_received
         user.received_likes
       else

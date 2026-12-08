@@ -32,8 +32,8 @@ class User < ApplicationRecord
     }
   end
 
-  # 自分が作成・投稿した成果物と自身の活動行に、他の利用者から付いた Like。
-  def received_likes
+  # 自分が作成・投稿した成果物と自身の活動行に付いた Like。
+  def likes_on_own_work
     scopes = [
       Like.where(reactable_type: "Article", reactable_id: Article.where(created_by: self).select(:id)),
       Like.where(reactable_type: "Material", reactable_id: Material.where(user: self).select(:id)),
@@ -42,8 +42,11 @@ class User < ApplicationRecord
       Like.where(reactable_type: "Publication", reactable_id: Publication.where(registered_by: self).select(:id)),
       Like.where(reactable_type: "Activity", reactable_id: Activity.where(user: self).select(:id))
     ]
-    scopes.reduce { |combined, scope| combined.or(scope) }.where.not(reactor: self)
+    scopes.reduce { |combined, scope| combined.or(scope) }
   end
+
+  # 自分の成果物に、他の利用者から付いた Like。
+  def received_likes = likes_on_own_work.where.not(reactor: self)
 
   def received_likes_count = received_likes.count
 

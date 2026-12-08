@@ -68,6 +68,17 @@ class AchievementsTest < ActiveSupport::TestCase
     assert_equal received.created_at, awarded.find { |achievement| achievement.key == "first_like_received" }.achieved_at
   end
 
+  test "sync does not award first like given for liking only the user's own article" do
+    user = create(:user)
+    own_article = create(:article, created_by: user)
+    Like.create!(reactor: user, reactable: own_article)
+
+    awarded = Achievements.sync(user)
+
+    assert_not_includes awarded.map(&:key), "first_like_given"
+    assert_not user.achievements.exists?(key: "first_like_given")
+  end
+
   test "sync is idempotent and returns only newly awarded achievements" do
     user = create(:user)
     Activity.create!(user: user, action: "material.added")
