@@ -1,6 +1,10 @@
 require "test_helper"
 
 class StatSnapshotTest < ActiveSupport::TestCase
+  test "retired unconfirmed count column is ignored before a later drop" do
+    assert_includes StatSnapshot.ignored_columns, "unconfirmed_materials_count"
+  end
+
   setup { @user = User.create!(email_address: "ss@example.com", name: "SS", provider: "discord", uid: "snap-u") }
 
   test "capture! records the current counts for today" do

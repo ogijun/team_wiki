@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   get "search", to: "search#index"
   get "stats", to: "stats#index"
   resources :materials do
+    resources :field_confirmations, param: :field, only: %i[create destroy], controller: "materials/field_confirmations"
     get "pdf", on: :member, to: "materials/pdf#show"
     resources :transcriptions, except: [ :index ] do
       patch :assign, on: :member

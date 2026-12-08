@@ -256,9 +256,8 @@ class MaterialTest < ActiveSupport::TestCase
     assert_nil img.preview_image_url
   end
 
-  test "default confidence is unconfirmed (dormant column; validation/UI retired)" do
-    m = Material.create!(user: @user, url: "https://x.test/a")
-    assert_equal "unconfirmed", m.confidence
+  test "retired material-wide confidence column is ignored before a later drop" do
+    assert_includes Material.ignored_columns, "confidence"
   end
 
   test "rights allows nil and valid values, rejects others" do

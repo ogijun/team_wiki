@@ -365,6 +365,7 @@ button.tag-chip:hover, button.tag-chip:focus {
 .bibliography { margin: 0.5rem 0; }
 .bibliography dt { font-size: 0.8rem; color: var(--muted); }
 .bibliography dd { margin: 0 0 0.4rem; }
+.field-confirmation, .field-confirmation form { display: inline-flex; align-items: center; gap: 0.25rem; }
 
 /* 資料詳細: 本体直下の一級アイデンティティ（分類・初出・出典元）。少し大きめに見せる。 */
 .material-identity { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin: 0.8rem 0 0; font-size: 1.02rem; }
