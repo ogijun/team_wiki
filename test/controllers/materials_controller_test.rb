@@ -109,6 +109,59 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "資料A"
   end
 
+  test "index defaults to the existing seven columns and ignores unknown columns" do
+    Material.create!(user: @user, url: "https://example.com/columns", title: "列テスト")
+
+    get materials_url
+    assert_select "table.materials-table thead th", count: 7
+    assert_select "table.materials-table thead", text: /種別.*タイトル.*By.*投稿日時.*初出.*タグ.*文字起こし/m
+
+    get materials_url, params: { cols: [ "unknown", "char_count", "name", "type" ] }
+    assert_select "table.materials-table thead th", count: 3
+    assert_select "table.materials-table thead", text: /種別.*タイトル.*文字数/m
+  end
+
+  test "index permits name-only columns and never removes the title column" do
+    Material.create!(user: @user, url: "https://example.com/name-only", title: "タイトル必須")
+
+    get materials_url, params: { cols: [ "name" ] }
+    assert_select "table.materials-table thead th", count: 1
+    assert_select "input[type=hidden][name='cols[]'][value=name]"
+
+    get materials_url, params: { cols: [ "tags" ] }
+    assert_select "table.materials-table thead th", count: 2
+    assert_select "table.materials-table thead", text: /タイトル.*タグ/m
+  end
+
+  test "index renders transcription progress and character count columns" do
+    empty = Material.create!(user: @user, url: "https://example.com/empty", title: "空資料")
+    partial = Material.create!(user: @user, url: "https://example.com/partial", title: "一部資料")
+    partial.transcriptions.create!(author: @user, body: "完了本文", position: 1, status: "done")
+    partial.transcriptions.create!(author: @user, body: "draft", position: 2, status: "drafting")
+    complete = Material.create!(user: @user, url: "https://example.com/complete", title: "完了資料")
+    complete.transcriptions.create!(author: @user, body: "x" * 1_234, position: 1, status: "done")
+
+    get materials_url, params: { cols: [ "name", "part_progress", "char_count" ] }
+
+    assert_select "tr", text: /#{empty.title}.*—.*—/m
+    assert_select "tr", text: /#{partial.title}.*1\/2.*9/m
+    assert_select "tr", text: /#{complete.title}.*1\/1.*1,234/m
+  end
+
+  test "column selection coexists with filters and survives clear-all" do
+    Material.create!(user: @user, url: "https://example.com/kept", title: "対象資料", kind: "audio")
+
+    get materials_url, params: { q: "対象", kind: "audio", sort: "name", dir: "asc", cols: [ "name", "char_count" ] }
+
+    assert_select "input[name=q][value='対象']"
+    assert_select "option[value=audio][selected]"
+    assert_select ".sort-link[href*='cols%5B%5D=name'][href*='cols%5B%5D=char_count']"
+    assert_select ".filter-notice a", text: "すべて解除" do |links|
+      assert_includes links.first["href"], "cols%5B%5D=name"
+      assert_includes links.first["href"], "cols%5B%5D=char_count"
+    end
+  end
+
   test "index combines title, kind, and transcription status filters" do
     matched = Material.create!(user: @user, url: "https://example.com/filter-match", title: "対象資料", kind: "audio")
     matched.transcriptions.create!(author: @user, body: "x", position: 1, status: "drafting")
