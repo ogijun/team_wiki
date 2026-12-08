@@ -22,6 +22,60 @@ class MarkdownRendererTest < ActiveSupport::TestCase
     assert_includes render("# 見出し"), "<h1>"
   end
 
+  test "preserves the commonmarker 2.x rendering defaults" do
+    markdown = <<~MARKDOWN.chomp
+      段落1行目
+      段落2行目
+
+      - [ ] 未完了
+      - [x] 完了
+
+      ~~打ち消し~~
+
+      | A | B |
+      | - | - |
+      | 1 | 2 |
+
+      https://example.com/path
+
+      :smile:
+
+      ```ruby
+      puts :ok
+      ```
+    MARKDOWN
+
+    expected = <<~HTML
+      <p>段落1行目<br />
+      段落2行目</p>
+      <ul>
+      <li><input type="checkbox" disabled="" /> 未完了</li>
+      <li><input type="checkbox" checked="" disabled="" /> 完了</li>
+      </ul>
+      <p><del>打ち消し</del></p>
+      <table>
+      <thead>
+      <tr>
+      <th>A</th>
+      <th>B</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>1</td>
+      <td>2</td>
+      </tr>
+      </tbody>
+      </table>
+      <p><a href="https://example.com/path">https://example.com/path</a></p>
+      <p>😄</p>
+      <pre lang="ruby" style="background-color:#2b303b;"><code><span style="color:#96b5b4;">puts </span><span style="color:#a3be8c;">:ok
+      </span></code></pre>
+    HTML
+
+    assert_equal expected, render(markdown)
+  end
+
   test "existing wikilink becomes anchor with wikilink class" do
     html = render("[[存在ページ]]")
     assert_includes html, 'href="/pages/exists"'

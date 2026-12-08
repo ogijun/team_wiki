@@ -4,6 +4,17 @@ class MarkdownRenderer
 
   REF_PATTERN = /\[\[ref:([^\[\]]+?)\]\]/
 
+  MARKDOWN = Commonmarker.new(
+    options: {
+      render: { hardbreaks: true, github_pre_lang: true, width: 80, escaped_char_spans: true },
+      extension: {
+        strikethrough: true, table: true, autolink: true, tasklist: true, shortcodes: true,
+        header_ids: nil
+      }
+    },
+    plugins: { syntax_highlighter: { theme: "base16-ocean.dark" } }
+  )
+
   # 記事/About 本文用の標準構成を組んだレンダラを返す（resolver 配線の単一窓口）。
   # [[ref:slug]] は本文から一括解決（引用ごとの find_by N+1 を避ける）、[[title]] は WikiLinkResolver。
   def self.for_wiki(text)
@@ -34,10 +45,7 @@ class MarkdownRenderer
     # 属性のクォートが閉じて HTML 構造が壊れる（例: `## [[ガンダム]]について`）。
     # アンカーを使いたくなったら、gsub による後処理をやめて HTML パーサでテキストノードだけを
     # 置換する形に作り直すこと。
-    html = Commonmarker.to_html(
-      source,
-      options: { extension: { table: true, strikethrough: true, autolink: true, header_ids: nil } }
-    )
+    html = MARKDOWN.to_html(source)
 
     references = []
     numbers = {}
