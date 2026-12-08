@@ -725,14 +725,14 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "1998", m.published
   end
 
-  test "create persists rights but ignores confidence (form input retired)" do
+  test "create persists rights and ignores the retired confidence parameter" do
     @user.update!(role: "admin")
     post materials_url, params: { material: {
       url: "https://x.test/c", confidence: "confirmed", rights: "quotable"
     } }
     m = Material.order(:created_at).last
     assert_equal "quotable", m.rights
-    assert_equal "unconfirmed", m.confidence # confidence は permit から外したので無視される
+    assert_includes Material.ignored_columns, "confidence"
   end
 
   test "update flashes a toast notice" do
@@ -775,11 +775,12 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?]", "material[file]", count: 0
   end
 
-  test "confidence is not settable via the material form, even for admin (retired)" do
+  test "retired confidence parameter is ignored even for admin" do
     @user.update!(role: "admin")
-    m = Material.create!(user: @user, url: "https://x.test/a2", confidence: "unconfirmed")
+    m = Material.create!(user: @user, url: "https://x.test/a2")
     patch material_url(m), params: { material: { url: "https://x.test/a2", confidence: "confirmed" } }
-    assert_equal "unconfirmed", m.reload.confidence
+    assert_redirected_to material_url(m)
+    assert_includes Material.ignored_columns, "confidence"
   end
 
   test "material form retires the confidence input and labels the date 初出" do
