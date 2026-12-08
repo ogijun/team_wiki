@@ -15,4 +15,12 @@ class FuzzyDatesControllerTest < ActionDispatch::IntegrationTest
       end
     end
   end
+
+  test "previews Japanese era and sub-1000 years" do
+    { "令和元年5月1日" => "2019年5月1日", "H31.4.30" => "2019年4月30日", "794年" => "794年" }.each do |text, label|
+      get fuzzy_date_url(text: text)
+      assert_response :success
+      assert_equal label, response.body
+    end
+  end
 end

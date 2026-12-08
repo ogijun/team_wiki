@@ -133,6 +133,16 @@ class ArticlesControllerTest < ActionDispatch::IntegrationTest
     assert_nil a.ends
   end
 
+  test "create stores Japanese era and sub-1000 years in canonical form" do
+    post articles_url, params: { article: {
+      title: "和暦", body: "x", starts: "令和元年5月1日"
+    } }
+    post articles_url, params: { article: { title: "古代", body: "x", starts: "794年" } }
+
+    assert_equal "2019-05-01", Article.find_by!(title: "和暦").starts
+    assert_equal "0794", Article.find_by!(title: "古代").starts
+  end
+
   test "create stores fuzzy range with day and month precision" do
     post articles_url, params: { article: {
       title: "期間", body: "x",
