@@ -163,6 +163,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000002) do
     t.string "url"
     t.integer "user_id", null: false
     t.string "volume"
+    t.string "confidence", default: "unconfirmed", null: false
+    t.index ["confidence"], name: "index_materials_on_confidence"
     t.index ["ownership"], name: "index_materials_on_ownership"
     t.index ["published"], name: "index_materials_on_published"
     t.index ["rights"], name: "index_materials_on_rights"
@@ -237,6 +239,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000002) do
     t.integer "total_pages"
     t.integer "transcribed_chars", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.integer "unconfirmed_materials_count", default: 0, null: false
     t.index ["date"], name: "index_stat_snapshots_on_date", unique: true
   end
 
