@@ -11,6 +11,9 @@ class MaterialsController < ApplicationController
     "published"  => "materials.published"
   }.freeze
 
+  ALL_COLUMNS = %w[type name uploader created_at published tags transcription_status part_progress char_count].freeze
+  DEFAULT_COLUMNS = %w[type name uploader created_at published tags transcription_status].freeze
+
   def index
     scope = Material.includes(:tags, :transcriptions, user: { avatar_attachment: :blob }).with_attached_file
     scope = scope.joins(:tags).where(tags: { slug: params[:tag] }) if params[:tag].present?
@@ -25,6 +28,7 @@ class MaterialsController < ApplicationController
 
     respond_to do |format|
       format.html do
+        @columns = visible_columns
         @published_years = Material.published_years
         per = [ 25, 50, 100 ].include?(params[:per].to_i) ? params[:per].to_i : 25
         @pagy, @materials = pagy(scope, limit: per)
@@ -77,6 +81,13 @@ class MaterialsController < ApplicationController
   end
 
   private
+
+  def visible_columns
+    requested = Array(params[:cols]).filter_map { |column| column if ALL_COLUMNS.include?(column) }.uniq
+    requested = DEFAULT_COLUMNS.dup if requested.empty?
+    requested << "name" unless requested.include?("name")
+    requested
+  end
 
   # 資料保存と初回コメントを1トランザクションで行う。
   # 資料が無効なら save! が RecordInvalid を投げ、ロールバックして new を再描画する。

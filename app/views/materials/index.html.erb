@@ -4,13 +4,14 @@
 </div>
 
 <% if params[:tag].present? %>
-  <div class="filter-notice">タグ <code>#<%= params[:tag] %></code> で絞り込み中 — <%= link_to "解除", materials_path %></div>
+  <div class="filter-notice">タグ <code>#<%= params[:tag] %></code> で絞り込み中 — <%= link_to "解除", materials_path(cols: params[:cols]) %></div>
 <% end %>
 
 <%= form_with url: materials_path, method: :get, class: "per-form", data: { turbo_action: "advance" } do %>
-  <% request.query_parameters.except("per", "page", "q", "kind", "transcription_status", "published_year", "placeholder").each do |k, v| %>
+  <% request.query_parameters.except("per", "page", "q", "kind", "transcription_status", "published_year", "placeholder", "cols").each do |k, v| %>
     <%= hidden_field_tag k, v %>
   <% end %>
+  <% @columns.each do |column| %><%= hidden_field_tag "cols[]", column %><% end %>
   <%= text_field_tag :q, params[:q], placeholder: "タイトルを検索" %>
   <%= select_tag :kind, options_for_select([["すべての種別", ""]] + Material::KINDS.map { |key, label| [label, key] }, params[:kind]), onchange: "this.form.requestSubmit()" %>
   <%= select_tag :transcription_status, options_for_select([["すべての状態", ""]] + Material::TRANSCRIPTION_STATUS_LABELS.map { |key, label| [label, key] }, params[:transcription_status]), onchange: "this.form.requestSubmit()" %>
@@ -26,40 +27,66 @@
 
 <%= render "filter_notices" %>
 
+<details class="secondary-meta columns-picker">
+  <summary>表示列</summary>
+  <%= form_with url: materials_path, method: :get do %>
+    <% request.query_parameters.except("cols", "page").each do |key, value| %>
+      <% Array(value).each do |item| %><%= hidden_field_tag key, item %><% end %>
+    <% end %>
+    <%= hidden_field_tag "cols[]", "name" %>
+    <% column_labels = { "type" => "種別", "name" => "タイトル", "uploader" => "投稿者", "created_at" => "投稿日時", "published" => "初出", "tags" => "タグ", "transcription_status" => "文字起こし状態", "part_progress" => "パート進捗", "char_count" => "文字数" } %>
+    <% MaterialsController::ALL_COLUMNS.each do |column| %>
+      <%= label_tag "column_#{column}" do %>
+        <%= check_box_tag "cols[]", column, @columns.include?(column), id: "column_#{column}", disabled: column == "name" %>
+        <%= column_labels.fetch(column) %>
+      <% end %>
+    <% end %>
+    <%= submit_tag "適用" %>
+  <% end %>
+</details>
+
 <% if @materials.any? %>
 <% if params[:tag].blank? %><%= render "library_summary" %><% end %>
 <div class="table-scroll">
 <table class="materials-table">
   <thead>
     <tr>
-      <th><%= sortable("type", "種別") %></th>
-      <th><%= sortable("name", "タイトル") %></th>
-      <th><%= sortable("uploader", "By") %></th>
-      <th class="col-when"><%= sortable("created_at", "投稿日時") %></th>
-      <th class="col-when"><%= sortable("published", "初出") %></th>
-      <th>タグ</th>
-      <th class="col-status">文字起こし</th>
+      <% @columns.each do |column| %>
+        <% if column == "type" %><th><%= sortable("type", "種別") %></th><% end %>
+        <% if column == "name" %><th><%= sortable("name", "タイトル") %></th><% end %>
+        <% if column == "uploader" %><th><%= sortable("uploader", "By") %></th><% end %>
+        <% if column == "created_at" %><th class="col-when"><%= sortable("created_at", "投稿日時") %></th><% end %>
+        <% if column == "published" %><th class="col-when"><%= sortable("published", "初出") %></th><% end %>
+        <% if column == "tags" %><th>タグ</th><% end %>
+        <% if column == "transcription_status" %><th class="col-status">文字起こし</th><% end %>
+        <% if column == "part_progress" %><th>パート進捗</th><% end %>
+        <% if column == "char_count" %><th>文字数</th><% end %>
+      <% end %>
     </tr>
   </thead>
   <tbody>
     <% @materials.each do |m| %>
       <tr>
-        <td><%= render MaterialThumbComponent.new(material: m) %></td>
-        <td><%= link_to m.title, material_path(m), class: "cell-title" %><% if m.comments_count > 0 %> <span class="muted"><%= icon("message-circle") %><%= m.comments_count %></span><% end %></td>
-        <td><%= avatar_link(m.user, size: 24) %></td>
-        <td class="col-when"><%= compact_date(m.created_at) %><br><%= m.created_at.strftime("%H:%M") %></td>
-        <td class="col-when"><% if m.published %><%= m.published.tr("-T", "/ ") %><% else %><span class="muted">—</span><% end %></td>
-        <td><div class="cell-tags">
+        <% @columns.each do |column| %>
+        <% if column == "type" %><td><%= render MaterialThumbComponent.new(material: m) %></td><% end %>
+        <% if column == "name" %><td><%= link_to m.title, material_path(m), class: "cell-title" %><% if m.comments_count > 0 %> <span class="muted"><%= icon("message-circle") %><%= m.comments_count %></span><% end %></td><% end %>
+        <% if column == "uploader" %><td><%= avatar_link(m.user, size: 24) %></td><% end %>
+        <% if column == "created_at" %><td class="col-when"><%= compact_date(m.created_at) %><br><%= m.created_at.strftime("%H:%M") %></td><% end %>
+        <% if column == "published" %><td class="col-when"><% if m.published %><%= m.published.tr("-T", "/ ") %><% else %><span class="muted">—</span><% end %></td><% end %>
+        <% if column == "tags" %><td><div class="cell-tags">
           <% m.tags.first(3).each do |t| %><%= link_to "##{t.name}", materials_path(tag: t.slug) %><% end %>
           <% if m.tags.size > 3 %><span class="muted">+<%= m.tags.size - 3 %></span><% end %>
-        </div></td>
-        <td class="col-status">
+        </div></td><% end %>
+        <% if column == "transcription_status" %><td class="col-status">
           <% if (st = transcription_status_label(m)) %>
             <%= st %>
           <% else %>
             <span class="muted">—</span>
           <% end %>
-        </td>
+        </td><% end %>
+        <% if column == "part_progress" %><td><% done, total = m.transcription_progress %><%= total.zero? ? "—" : "#{done}/#{total}" %></td><% end %>
+        <% if column == "char_count" %><td><% count = m.transcriptions.sum { |part| part.body.to_s.length } %><%= count.zero? ? "—" : number_with_delimiter(count) %></td><% end %>
+        <% end %>
       </tr>
     <% end %>
   </tbody>
@@ -68,7 +95,7 @@
 <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
 <% else %>
   <% if @filters_applied %>
-    <div class="empty-state">該当する資料がありません。フィルタを見直すか、<%= link_to "解除", materials_path(per: params[:per].presence) %>してください。</div>
+    <div class="empty-state">該当する資料がありません。フィルタを見直すか、<%= link_to "解除", materials_path(per: params[:per].presence, cols: params[:cols]) %>してください。</div>
   <% else %>
   <div class="empty-state">
     資料（PDF・画像・動画・音声・URL）をここに集めます。お手持ちの本やサイト、動画など、出典になりそうなものを「資料を追加」から登録しておくと、記事から引用できます。
