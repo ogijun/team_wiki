@@ -27,7 +27,7 @@
 
 <%= render "filter_notices" %>
 
-<details class="secondary-meta columns-picker">
+<details class="secondary-meta">
   <summary>表示列</summary>
   <%= form_with url: materials_path, method: :get do %>
     <% request.query_parameters.except("cols", "page").each do |key, value| %>

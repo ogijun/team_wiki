@@ -84,9 +84,8 @@ class MaterialsController < ApplicationController
 
   def visible_columns
     requested = Array(params[:cols]).filter_map { |column| column if ALL_COLUMNS.include?(column) }.uniq
-    requested = DEFAULT_COLUMNS.dup if requested.empty?
-    requested << "name" unless requested.include?("name")
-    requested
+    selected = requested.empty? ? DEFAULT_COLUMNS : requested + [ "name" ]
+    ALL_COLUMNS & selected
   end
 
   # 資料保存と初回コメントを1トランザクションで行う。

@@ -116,9 +116,9 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     assert_select "table.materials-table thead th", count: 7
     assert_select "table.materials-table thead", text: /種別.*タイトル.*By.*投稿日時.*初出.*タグ.*文字起こし/m
 
-    get materials_url, params: { cols: [ "unknown", "name", "char_count" ] }
-    assert_select "table.materials-table thead th", count: 2
-    assert_select "table.materials-table thead", text: /タイトル.*文字数/m
+    get materials_url, params: { cols: [ "unknown", "char_count", "name", "type" ] }
+    assert_select "table.materials-table thead th", count: 3
+    assert_select "table.materials-table thead", text: /種別.*タイトル.*文字数/m
   end
 
   test "index permits name-only columns and never removes the title column" do
@@ -130,7 +130,7 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
 
     get materials_url, params: { cols: [ "tags" ] }
     assert_select "table.materials-table thead th", count: 2
-    assert_select "table.materials-table thead", text: /タグ.*タイトル/m
+    assert_select "table.materials-table thead", text: /タイトル.*タグ/m
   end
 
   test "index renders transcription progress and character count columns" do
