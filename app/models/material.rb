@@ -1,6 +1,4 @@
 class Material < ApplicationRecord
-  self.ignored_columns += [ "confidence" ]
-
   include Reactable
   include Taggable
 

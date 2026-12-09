@@ -256,8 +256,8 @@ class MaterialTest < ActiveSupport::TestCase
     assert_nil img.preview_image_url
   end
 
-  test "retired material-wide confidence column is ignored before a later drop" do
-    assert_includes Material.ignored_columns, "confidence"
+  test "retired material-wide confidence column is removed" do
+    assert_not_includes Material.column_names, "confidence"
   end
 
   test "rights allows nil and valid values, rejects others" do
