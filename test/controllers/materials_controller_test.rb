@@ -732,7 +732,7 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     } }
     m = Material.order(:created_at).last
     assert_equal "quotable", m.rights
-    assert_includes Material.ignored_columns, "confidence"
+    assert_not_includes Material.column_names, "confidence"
   end
 
   test "update flashes a toast notice" do
@@ -780,7 +780,7 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     m = Material.create!(user: @user, url: "https://x.test/a2")
     patch material_url(m), params: { material: { url: "https://x.test/a2", confidence: "confirmed" } }
     assert_redirected_to material_url(m)
-    assert_includes Material.ignored_columns, "confidence"
+    assert_not_includes Material.column_names, "confidence"
   end
 
   test "material form retires the confidence input and labels the date 初出" do

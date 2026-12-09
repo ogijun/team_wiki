@@ -1,8 +1,6 @@
 # サイト統計の日次スナップショット（積み上げ履歴グラフ用）。
 # StatSnapshotJob が毎日 JST 23:55 に capture! する。同日再実行は同じ行を更新（冪等）。
 class StatSnapshot < ApplicationRecord
-  self.ignored_columns += [ "unconfirmed_materials_count" ]
-
   validates :date, presence: true, uniqueness: true
 
   # 現在値の単一の算出窓口（ホームの統計表示とスナップショットで共用）。
