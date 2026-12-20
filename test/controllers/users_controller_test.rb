@@ -80,6 +80,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get users_url
     assert_response :success
     assert_select "td", text: /プロフ太郎/
+    assert_select ".table-scroll > table"
   end
 
   test "members index columns: recent omits year+keeps time, >1yr shows date only, roles are badges" do

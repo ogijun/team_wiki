@@ -397,6 +397,7 @@ button.tag-chip:hover, button.tag-chip:focus {
 /* テーブル自体は最小幅を確保して列を詰めすぎない。画面がこれより狭ければ .table-scroll が横スクロールする
    （max-width は付けない＝広い画面で渋滞させない）。 */
 .materials-table { min-width: 48rem; }
+.members-table { min-width: 54rem; }
 .materials-table td { vertical-align: top; } /* 行高がタイトルの行数に揃うよう上寄せ */
 /* 日付・ステータス列は折返さない（CJKの1字ずつ折返しや日付の途中改行を防ぐ）。
    日付は時刻と同じ数字＋区切り表記（例 2026/06/14 13:38 / 発行日 2020/03）で1行に収まる。 */
