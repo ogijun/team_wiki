@@ -197,6 +197,8 @@ button.tag-chip:hover, button.tag-chip:focus {
 
 /* 「未実装/予定」を示す破線プレースホルダー */
 .placeholder { margin: 1rem 0; padding: 2rem 1rem; text-align: center; border: 1px dashed var(--hairline); border-radius: 6px; font-size: 0.85rem; color: var(--muted); }
+.material-embed { width: min(100%, 40rem); aspect-ratio: 16 / 9; }
+.material-embed iframe { width: 100%; height: 100%; max-width: 100%; border: 0; }
 
 /* 未所持資料: 実体を持つメンバーへ追加を促すカード。 */
 .material-placeholder { margin: 1rem 0; padding: 1.3rem 1.5rem; background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px; }
@@ -395,6 +397,7 @@ button.tag-chip:hover, button.tag-chip:focus {
 /* テーブル自体は最小幅を確保して列を詰めすぎない。画面がこれより狭ければ .table-scroll が横スクロールする
    （max-width は付けない＝広い画面で渋滞させない）。 */
 .materials-table { min-width: 48rem; }
+.members-table { min-width: 54rem; }
 .materials-table td { vertical-align: top; } /* 行高がタイトルの行数に揃うよう上寄せ */
 /* 日付・ステータス列は折返さない（CJKの1字ずつ折返しや日付の途中改行を防ぐ）。
    日付は時刻と同じ数字＋区切り表記（例 2026/06/14 13:38 / 発行日 2020/03）で1行に収まる。 */

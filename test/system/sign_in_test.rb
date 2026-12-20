@@ -2,8 +2,11 @@ require "application_system_test_case"
 
 class SignInTest < ApplicationSystemTestCase
   test "ログインしていなければログイン画面に送られる" do
+    SiteSetting.instance.update!(brand_name: "記憶の文庫", tagline: "一次資料を未来へつなぐ。")
     visit root_path
     assert_current_path new_session_path
+    assert_selector "h1", text: "記憶の文庫"
+    assert_selector ".muted", text: "一次資料を未来へつなぐ。"
     assert_button "Discord でログイン"
   end
 

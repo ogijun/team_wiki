@@ -1,2 +1,4 @@
-<h1>ログイン</h1>
+<h1><%= brand_name %></h1>
+<p class="muted"><%= site_setting.tagline.presence || "資料を集め、整理し、みんなで活用するためのWikiです。" %></p>
+<h2>ログイン</h2>
 <%= button_to "Discord でログイン", "/auth/discord", data: { turbo: false } %>
