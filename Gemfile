@@ -51,7 +51,7 @@ gem "image_processing", "~> 2.3"
 gem "ruby-vips", require: false # Active Storage が使うときに読み込む。起動時に libvips を要求しない
 
 # Cloudflare R2 (S3-compatible) for Active Storage in production
-gem "aws-sdk-s3", "~> 1.246", require: false
+gem "aws-sdk-s3", "~> 1.248", require: false
 
 # Pagination
 gem "pagy", "~> 9.3"
@@ -114,7 +114,7 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "litestream", "~> 0.16.1"
+gem "litestream", "~> 0.17.0"
 
 gem "pdf-reader", "~> 2.16"
 
