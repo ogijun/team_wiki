@@ -36,6 +36,8 @@ class PublicationsControllerTest < ActionDispatch::IntegrationTest
       post publications_url, params: { publication: { title: "", kind: "book" } }
     end
     assert_response :unprocessable_entity
+    assert_select ".flash.flash--alert"
+    assert_select ".errors", count: 0
   end
 
   test "update edits and records an activity" do

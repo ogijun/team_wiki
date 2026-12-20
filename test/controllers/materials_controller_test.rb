@@ -254,6 +254,16 @@ class MaterialsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".table-scroll table.materials-table"
   end
 
+  test "detail uses defined layout hooks for the material body and embed" do
+    material = Material.create!(user: @user, url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "埋め込み資料")
+
+    get material_url(material)
+
+    assert_select ".material-body", count: 0
+    assert_select ".embed", count: 0
+    assert_select ".material-embed iframe"
+  end
+
   test "index date and status cells use nowrap classes to keep rows short" do
     Material.create!(user: @user, url: "https://x.test/short", title: "短行資料", published: "2020")
     get materials_url
