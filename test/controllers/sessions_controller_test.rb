@@ -4,8 +4,11 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   setup { @user = User.create!(email_address: "sess@example.com", name: "Sess", provider: "discord", uid: "sess-user") }
 
   test "new" do
+    SiteSetting.instance.update!(brand_name: "記憶の文庫", tagline: "一次資料を未来へつなぐ。")
     get new_session_path
     assert_response :success
+    assert_select "h1", text: "記憶の文庫"
+    assert_select ".muted", text: "一次資料を未来へつなぐ。"
   end
 
   test "create signs in a guild member with the required role" do
