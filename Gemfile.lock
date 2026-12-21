@@ -6,7 +6,7 @@ GIT
 
 GIT
   remote: https://github.com/ogijun/portico.git
-  revision: 94b85941d60e86ce47d2ab52de01d25bc29b31a4
+  revision: 9362150833a2d00b468c15e13dcce4625491538e
   specs:
     portico (0.1.0)
       puma (>= 8.0)
