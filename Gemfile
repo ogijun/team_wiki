@@ -51,7 +51,7 @@ gem "image_processing", "~> 2.3"
 gem "ruby-vips", require: false # Active Storage が使うときに読み込む。起動時に libvips を要求しない
 
 # Cloudflare R2 (S3-compatible) for Active Storage in production
-gem "aws-sdk-s3", "~> 1.249", require: false
+gem "aws-sdk-s3", "~> 1.250", require: false
 
 # Pagination
 gem "pagy", "~> 9.3"
@@ -60,7 +60,7 @@ gem "pagy", "~> 9.3"
 gem "view_component", "~> 4.25"
 
 # Wiki content: GitHub-flavored Markdown rendering and revision diffs
-gem "commonmarker", "~> 3.0"
+gem "commonmarker", "~> 3.1"
 gem "diffy", "~> 3.4"
 gem "fuzzy_timestamp", github: "ogijun/fuzzy_timestamp"
 
@@ -116,7 +116,7 @@ end
 
 gem "litestream", "~> 0.17.0"
 
-gem "pdf-reader", "~> 2.16"
+gem "pdf-reader", "~> 2.17"
 
 gem "factory_bot_rails", "~> 6.5", groups: [ :development, :test ]
 
